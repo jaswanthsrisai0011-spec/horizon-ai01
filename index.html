@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horizon AI</title>
+    
+    <!-- Tailwind CSS for a professional, responsive design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts for better typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Ionicons for UI icons -->
+    <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+
+    <style>
+        /* CSS variables for dynamic theming */
+        :root {
+            --primary-color: #3b82f6; /* blue-500 */
+            --secondary-color: #1d4ed8; /* blue-700 */
+            --gradient-start: #3b82f6;
+            --gradient-end: #9333ea; /* purple-600 */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* gray-100 */
+            background-image: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            background-attachment: fixed;
+            overflow-x: hidden; /* Prevent horizontal scroll from animations */
+        }
+
+        /* Background Animation Styling */
+        #background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.4;
+            overflow: hidden;
+        }
+
+        .shape {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            animation: float 25s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.7; }
+            50% { transform: translateY(-800px) rotate(360deg); opacity: 0.3; }
+            100% { transform: translateY(0) rotate(720deg); opacity: 0.7; }
+        }
+
+        /* General Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-fade-in {
+            opacity: 0; /* Start hidden */
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+        
+        .suggestion-card, .roadmap-week, .platform-card-section {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        .dynamic-gradient-text {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .dynamic-bg { background-color: var(--primary-color); }
+        .dynamic-bg-hover:hover { background-color: var(--secondary-color); }
+        .dynamic-ring:focus { --tw-ring-color: var(--primary-color); }
+        .dynamic-border-hover:hover { border-color: var(--primary-color); }
+        
+        .suggestion-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            transform-style: preserve-3d;
+        }
+        .suggestion-card:hover {
+            transform: perspective(1000px) rotateY(var(--rotate-y, 0)) rotateX(var(--rotate-x, 0)) scale3d(1.05, 1.05, 1.05);
+            box-shadow: 0 20px 30px -10px rgba(0,0,0,0.2);
+        }
+
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div id="background-animation"></div>
+
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl min-h-screen relative z-10">
+
+        <!-- Header Section -->
+        <header class="text-center p-6 mb-8 animate-fade-in">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-white text-shadow">
+                Horizon AI
+            </h1>
+            <p class="mt-3 text-lg text-white/80">
+                Let Horizon AI guide you to your next skill with a personalized learning plan.
+            </p>
+        </header>
+
+        <main>
+            <!-- Input Form Section -->
+            <section id="input-section" class="bg-white/90 backdrop-blur-sm p-6 md:p-8 rounded-2xl shadow-2xl mb-8 animate-fade-in" style="animation-delay: 0.2s;">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="skills-input" class="block text-sm font-medium text-gray-700 mb-2">My Current Skills</label>
+                        <input
+                            id="skills-input"
+                            type="text"
+                            placeholder="e.g., Python, public speaking"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 dynamic-ring focus:border-transparent transition"
+                        />
+                        <!-- Rotating Examples for Skills -->
+                        <div class="mt-2 text-xs text-gray-500 h-4">
+                            e.g., <span id="skills-example" class="transition-opacity duration-500 ease-in-out"></span>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="interests-input" class="block text-sm font-medium text-gray-700 mb-2">My Interests</label>
+                        <input
+                            id="interests-input"
+                            type="text"
+                            placeholder="e.g., video games, ancient history"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 dynamic-ring focus:border-transparent transition"
+                        />
+                        <!-- Rotating Examples for Interests -->
+                        <div class="mt-2 text-xs text-gray-500 h-4">
+                            e.g., <span id="interests-example" class="transition-opacity duration-500 ease-in-out"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6 text-center">
+                    <button
+                        id="get-suggestions-btn"
+                        class="w-full md:w-auto dynamic-bg dynamic-bg-hover text-white font-bold py-3 px-10 rounded-xl focus:outline-none focus:ring-4 focus:ring-opacity-50 dynamic-ring transition-all duration-300 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105 shadow-lg hover:shadow-xl"
+                    >
+                        Get Suggestions
+                    </button>
+                </div>
+            </section>
+
+            <!-- Error Display Area -->
+            <div id="error-display" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl relative mb-6" role="alert">
+                <strong class="font-bold">Oops!</strong>
+                <span class="block sm:inline" id="error-message"></span>
+            </div>
+
+            <!-- Suggestions & Roadmap Display Area -->
+            <div id="results-area" class="space-y-8">
+                <!-- Content will be injected here -->
+            </div>
+        </main>
+    </div>
+
+    <script>
+const apiKey = "AIzaSyDnXwgMV51Nt6m-uCAdPuvVblh61VbJHwQ";
+        // --- DYNAMIC THEME & ANIMATION SETUP ---
+        const themes = [
+            { primary: '#3b82f6', secondary: '#1d4ed8', gradientStart: '#3b82f6', gradientEnd: '#9333ea' }, // Blue to Purple
+            { primary: '#10b981', secondary: '#047857', gradientStart: '#10b981', gradientEnd: '#3b82f6' }, // Green to Blue
+            { primary: '#ef4444', secondary: '#b91c1c', gradientStart: '#ef4444', gradientEnd: '#f97316' }, // Red to Orange
+            { primary: '#f97316', secondary: '#c2410c', gradientStart: '#f97316', gradientEnd: '#eab308' }, // Orange to Yellow
+            { primary: '#8b5cf6', secondary: '#6d28d9', gradientStart: '#8b5cf6', gradientEnd: '#d946ef' }, // Violet to Fuchsia
+        ];
+
+        function applyRandomTheme() {
+            const randomTheme = themes[Math.floor(Math.random() * themes.length)];
+            const root = document.documentElement;
+            root.style.setProperty('--primary-color', randomTheme.primary);
+            root.style.setProperty('--secondary-color', randomTheme.secondary);
+            root.style.setProperty('--gradient-start', randomTheme.gradientStart);
+            root.style.setProperty('--gradient-end', randomTheme.gradientEnd);
+        }
+
+        function generateBackgroundShapes() {
+            const container = document.getElementById('background-animation');
+            if (!container) return;
+            container.innerHTML = ''; // Clear existing shapes
+            const shapeCount = 15;
+            for (let i = 0; i < shapeCount; i++) {
+                const shape = document.createElement('div');
+                shape.classList.add('shape');
+                const size = Math.random() * 150 + 20; // 20px to 170px
+                shape.style.width = `${size}px`;
+                shape.style.height = `${size}px`;
+                shape.style.left = `${Math.random() * 100}%`;
+                shape.style.bottom = `-${size}px`; // Start from below the screen
+                shape.style.animationDelay = `${Math.random() * 10}s`;
+                shape.style.animationDuration = `${Math.random() * 20 + 15}s`; // 15s to 35s
+                container.appendChild(shape);
+            }
+        }
+        
+        // --- ROTATING EXAMPLES SETUP ---
+        const skillExamples = ["baking sourdough", "graphic design", "playing guitar", "data analysis with Python", "calligraphy"];
+        const interestExamples = ["true crime podcasts", "sci-fi movies", "mountain hiking", "competitive gaming", "classic literature"];
+        let skillIndex = 0;
+        let interestIndex = 0;
+
+        function rotateExamples() {
+            const skillsExampleEl = document.getElementById('skills-example');
+            const interestsExampleEl = document.getElementById('interests-example');
+
+            if (!skillsExampleEl || !interestsExampleEl) return;
+
+            // Fade out
+            skillsExampleEl.style.opacity = '0';
+            interestsExampleEl.style.opacity = '0';
+
+            setTimeout(() => {
+                // Update text content
+                skillIndex = (skillIndex + 1) % skillExamples.length;
+                interestIndex = (interestIndex + 1) % interestExamples.length;
+                skillsExampleEl.textContent = skillExamples[skillIndex];
+                interestsExampleEl.textContent = interestExamples[interestIndex];
+
+                // Fade in
+                skillsExampleEl.style.opacity = '1';
+                interestsExampleEl.style.opacity = '1';
+            }, 500); // This timeout should match the CSS transition duration
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applyRandomTheme();
+            generateBackgroundShapes();
+            // Initialize and start the example rotation
+            rotateExamples();
+            setInterval(rotateExamples, 5000);
+        });
+
+
+        // --- DOM ELEMENT REFERENCES ---
+        const skillsInput = document.getElementById('skills-input');
+        const interestsInput = document.getElementById('interests-input');
+        const getSuggestionsBtn = document.getElementById('get-suggestions-btn');
+        const resultsArea = document.getElementById('results-area');
+        const errorDisplay = document.getElementById('error-display');
+        const errorMessage = document.getElementById('error-message');
+
+        // --- API CONFIGURATION ---
+        const apiKey = ""; // This will be handled by the environment
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+        // --- HELPER FUNCTIONS ---
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorDisplay.classList.remove('hidden');
+            errorDisplay.classList.add('animate-fade-in');
+        }
+
+        function clearError() {
+            errorDisplay.classList.add('hidden');
+        }
+
+        function showLoader(message) {
+            resultsArea.innerHTML = `
+                <div class="text-center p-8 bg-white/90 backdrop-blur-sm rounded-2xl shadow-xl animate-fade-in">
+                    <div class="flex justify-center items-center">
+                        <div class="w-8 h-8 border-4 border-dashed rounded-full animate-spin" style="border-color: var(--primary-color) transparent;"></div>
+                    </div>
+                    <p class="mt-4 text-gray-600 font-medium">${message}</p>
+                </div>
+            `;
+        }
+        
+        async function fetchFromApi(payload, retryCount = 0) {
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) throw new Error(`API Error: ${response.status}`);
+                const result = await response.json();
+                if (result.candidates && result.candidates[0]?.content?.parts[0]?.text) {
+                    return JSON.parse(result.candidates[0].content.parts[0].text);
+                } else {
+                    // Handle cases where the API might have blocked the request for safety reasons
+                    const reason = result.candidates[0]?.finishReason || 'Unknown';
+                    const safetyRatings = result.candidates[0]?.safetyRatings?.map(r => `${r.category}: ${r.probability}`).join(', ') || 'No safety ratings available.';
+                    console.error(`API request was blocked. Reason: ${reason}. Safety Ratings: ${safetyRatings}`);
+                    throw new Error(`The request was blocked. Please adjust your input and try again.`);
+                }
+            } catch (err) {
+                console.error("API Fetch Error:", err);
+                if (retryCount < 3) {
+                    const delay = Math.pow(2, retryCount) * 1000;
+                    await new Promise(res => setTimeout(res, delay));
+                    return fetchFromApi(payload, retryCount + 1);
+                } else {
+                    throw new Error("The request failed after multiple retries. The service may be temporarily unavailable.");
+                }
+            }
+        }
+
+        // --- CORE LOGIC ---
+        async function handleGetSuggestions() {
+            clearError();
+            const skills = skillsInput.value.trim();
+            const interests = interestsInput.value.trim();
+            if (!skills || !interests) {
+                showError("Please enter both your current skills and interests.");
+                return;
+            }
+            getSuggestionsBtn.disabled = true;
+            getSuggestionsBtn.textContent = 'Thinking...';
+            showLoader("Finding some new skills for you...");
+            const prompt = `Based on a user with skills in '${skills}' and interests in '${interests}', suggest 5 unique and interesting new skills or hobbies they could learn. For each suggestion, provide a 'name' (the skill) and a short, compelling 'description' (1-2 sentences) explaining why it's a good fit.`;
+            const payload = {
+                contents: [{ role: "user", parts: [{ text: prompt }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: { type: "OBJECT", properties: { suggestions: { type: "ARRAY", items: { type: "OBJECT", properties: { name: { type: "STRING" }, description: { type: "STRING" } }, required: ["name", "description"] } } }, required: ["suggestions"] }
+                }
+            };
+            try {
+                const data = await fetchFromApi(payload);
+                displaySuggestions(data.suggestions);
+            } catch (err) {
+                showError(err.message);
+                resultsArea.innerHTML = '';
+            } finally {
+                getSuggestionsBtn.disabled = false;
+                getSuggestionsBtn.textContent = 'Get Suggestions';
+            }
+        }
+
+        function displaySuggestions(suggestions) {
+            if (!suggestions || suggestions.length === 0) {
+                showError("Couldn't find any suggestions. Try being more specific!");
+                resultsArea.innerHTML = '';
+                return;
+            }
+            let suggestionsHtml = `
+                <div class="animate-fade-in">
+                    <h2 class="text-2xl font-bold text-white mb-4 text-center">Here are some ideas for you:</h2>
+                    <div id="suggestion-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            `;
+            suggestions.forEach(suggestion => {
+                suggestionsHtml += `
+                        <div class="suggestion-card bg-white/90 backdrop-blur-sm p-5 rounded-2xl shadow-lg cursor-pointer dynamic-border-hover border-2 border-transparent" data-skill-name="${suggestion.name}">
+                            <h3 class="text-lg font-bold text-gray-900 pointer-events-none">${suggestion.name}</h3>
+                            <p class="text-sm text-gray-600 mt-1 pointer-events-none">${suggestion.description}</p>
+                        </div>
+                `;
+            });
+            suggestionsHtml += `</div></div>`;
+            resultsArea.innerHTML = suggestionsHtml;
+            
+            const cards = document.querySelectorAll('.suggestion-card');
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 100}ms`;
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const { width, height } = rect;
+                    const rotateX = (y / height - 0.5) * -20;
+                    const rotateY = (x / width - 0.5) * 20;
+                    card.style.setProperty('--rotate-x', `${rotateX}deg`);
+                    card.style.setProperty('--rotate-y', `${rotateY}deg`);
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.setProperty('--rotate-x', '0deg');
+                    card.style.setProperty('--rotate-y', '0deg');
+                });
+            });
+        }
+
+        async function handleGetRoadmap(skillName) {
+            clearError();
+            showLoader(`Generating your roadmap for ${skillName}...`);
+            const prompt = `Create a comprehensive learning guide for a beginner learning "${skillName}".
+            Provide the following in a JSON object:
+            1. 'skill': The name of the skill, which is "${skillName}".
+            2. 'roadmap': A 4-week learning plan as an array of objects. Each object should represent a week and have: 'week' (number), 'theme' (string), 'goals' (an array of 3-4 specific string goals), and 'resources' (an array of 2-3 objects, where each object has a 'title' and a 'searchQuery' which is a concise Google search term to find a tutorial for that goal).
+            3. 'freePlatforms': An array of 2-3 objects, each representing a free learning platform. Each object needs a 'name', 'description', and a valid 'url'.
+            4. 'paidPlatforms': An array of 2-3 objects, each representing a paid learning platform. Each object needs a 'name', 'description', and a valid 'url'.
+            Ensure all platform URLs are valid and lead to the homepage of the service.`;
+            
+            const platformSchema = {
+                type: "ARRAY",
+                items: {
+                    type: "OBJECT",
+                    properties: { name: { type: "STRING" }, description: { type: "STRING" }, url: { type: "STRING" } },
+                    required: ["name", "description", "url"]
+                }
+            };
+
+            const payload = {
+                contents: [{ role: "user", parts: [{ text: prompt }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            skill: { type: "STRING" },
+                            roadmap: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        week: { type: "NUMBER" },
+                                        theme: { type: "STRING" },
+                                        goals: { type: "ARRAY", items: { type: "STRING" } },
+                                        resources: { type: "ARRAY", items: { type: "OBJECT", properties: { title: { type: "STRING" }, searchQuery: { type: "STRING" } }, required: ["title", "searchQuery"] } }
+                                    },
+                                    required: ["week", "theme", "goals", "resources"]
+                                }
+                            },
+                            freePlatforms: platformSchema,
+                            paidPlatforms: platformSchema
+                        },
+                        required: ["skill", "roadmap", "freePlatforms", "paidPlatforms"]
+                    }
+                }
+            };
+            try {
+                const data = await fetchFromApi(payload);
+                displayRoadmap(data);
+            } catch (err) {
+                showError(err.message);
+                // Don't clear the results, maybe show the error above the previous suggestions
+                // This provides better context if the roadmap fails.
+                // For now, we'll clear it as per original logic.
+                resultsArea.innerHTML = '';
+            }
+        }
+
+        function displayRoadmap(data) {
+            let roadmapHtml = `
+                <div class="bg-white/90 backdrop-blur-sm p-6 md:p-8 rounded-2xl shadow-2xl animate-fade-in">
+                    <h2 class="text-3xl font-bold text-center text-gray-800 mb-2">
+                        Your Roadmap to Mastering <span class="dynamic-gradient-text">${data.skill}</span>
+                    </h2>
+                    <p class="text-center text-gray-500 mb-8">A complete guide to get you started.</p>
+                    
+                    <!-- Weekly Plan -->
+                    <div class="space-y-6">
+            `;
+            data.roadmap.forEach(week => {
+                roadmapHtml += `
+                        <div class="roadmap-week p-5 border border-gray-200 rounded-xl bg-gray-50/50">
+                            <h3 class="text-xl font-bold text-gray-800">Week ${week.week}: ${week.theme}</h3>
+                            <div class="mt-4">
+                                <h4 class="font-semibold text-gray-700">This Week's Goals:</h4>
+                                <ul class="list-disc list-inside mt-2 space-y-1 text-gray-600">
+                                    ${week.goals.map(goal => `<li>${goal}</li>`).join('')}
+                                </ul>
+                            </div>
+                            <div class="mt-4">
+                                <h4 class="font-semibold text-gray-700">Find Resources:</h4>
+                                <ul class="mt-2 space-y-2">
+                                    ${week.resources.map(resource => {
+                                        const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(resource.searchQuery)}`;
+                                        return `
+                                        <li>
+                                            <a href="${searchUrl}" target="_blank" rel="noopener noreferrer" class="flex items-center p-3 rounded-lg hover:bg-gray-200/80 transition-colors duration-200" style="color: var(--primary-color);">
+                                                <ion-icon name="search-outline" class="text-xl mr-3 flex-shrink-0"></ion-icon>
+                                                <span class="truncate font-medium">${resource.title}</span>
+                                            </a>
+                                        </li>
+                                        `
+                                    }).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                `;
+            });
+            roadmapHtml += `</div>`;
+
+            // --- Learning Platforms Section ---
+            roadmapHtml += `<div class="mt-12">`;
+
+            // Free Platforms
+            if(data.freePlatforms && data.freePlatforms.length > 0) {
+                roadmapHtml += `
+                        <div class="platform-card-section mb-8">
+                            <h3 class="text-2xl font-bold text-center text-gray-800 mb-4">Recommended Free Platforms</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                ${data.freePlatforms.map(p => `
+                                    <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="block p-4 bg-green-50 rounded-xl border-2 border-transparent hover:border-green-400 hover:bg-green-100 transition">
+                                        <h4 class="font-bold text-green-800">${p.name}</h4>
+                                        <p class="text-sm text-green-700 mt-1">${p.description}</p>
+                                    </a>
+                                `).join('')}
+                            </div>
+                        </div>
+                `;
+            }
+
+            // Paid Platforms
+            if(data.paidPlatforms && data.paidPlatforms.length > 0) {
+                roadmapHtml += `
+                        <div class="platform-card-section">
+                            <h3 class="text-2xl font-bold text-center text-gray-800 mb-4">Recommended Paid Platforms</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                ${data.paidPlatforms.map(p => `
+                                    <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="block p-4 bg-indigo-50 rounded-xl border-2 border-transparent hover:border-indigo-400 hover:bg-indigo-100 transition">
+                                        <h4 class="font-bold text-indigo-800">${p.name}</h4>
+                                        <p class="text-sm text-indigo-700 mt-1">${p.description}</p>
+                                    </a>
+                                `).join('')}
+                            </div>
+                        </div>
+                `;
+            }
+
+            roadmapHtml += `</div></div>`;
+            resultsArea.innerHTML = roadmapHtml;
+            
+            // Corrected selector here
+            document.querySelectorAll('.roadmap-week, .platform-card-section').forEach((el, index) => {
+                el.style.animationDelay = `${index * 150}ms`;
+            });
+        }
+
+        // --- EVENT LISTENERS ---
+        getSuggestionsBtn.addEventListener('click', handleGetSuggestions);
+        resultsArea.addEventListener('click', (event) => {
+            // Use event delegation to handle clicks on suggestion cards
+            const card = event.target.closest('.suggestion-card');
+            if (card) {
+                handleGetRoadmap(card.dataset.skillName);
+            }
+        });
+    </script>
+</body>
+</html>
